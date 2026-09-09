@@ -44,7 +44,7 @@ moazzam = {
 ### 🧠 Alzheimer's Early Detection
 **Multimodal Deep Learning Pipeline**
 - EfficientNet (MRI) + Sentence Transformers (clinical text) + MLP fusion
-- **93% accuracy** across 3 disease stages (CN / MCI / AD)
+- **96% accuracy** across 3 disease stages (CN / MCI / AD)
 - Grad-CAM saliency maps for clinical explainability
 - Manuscript in preparation · TUKL-DLL R&D Center, NUST
 
