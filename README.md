@@ -17,7 +17,7 @@ moazzam/
 └── off the clock .. football · swimming · gaming · food
 ```
 
-<img src="./assets/almanac.svg" width="100%" alt="The year in commits, redrawn every day: contributions in the last twelve months, this week, streaks, active days and a dot for every day." />
+<img src="./assets/almanac.svg" width="100%" alt="The year in commits, redrawn every day: contributions in the last twelve months, this week, streaks, active days and a square for every day." />
 
 ## Selected work
 
@@ -68,4 +68,4 @@ Also Hugging Face, LoRA fine-tuning, RAG, Qwen, Llama, Gemini and Claude, LightG
 
 <a href="mailto:m.moazzamimran@gmail.com"><img src="./assets/footer.svg" width="100%" alt="With intelligence comes responsibility, artificial or not. Open to research internships and graduate positions. Click to email." /></a>
 
-<sub>Set in Instrument Serif, Inter and JetBrains Mono (SIL Open Font License). Images are drawn by <a href="./scripts/render.py">scripts/render.py</a> and refreshed every day.</sub>
+<sub>Set in Archivo, Inter and JetBrains Mono (SIL Open Font License). Images are drawn by <a href="./scripts/render.py">scripts/render.py</a> and refreshed every day.</sub>

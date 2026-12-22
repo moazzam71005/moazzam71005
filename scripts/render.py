@@ -21,8 +21,9 @@ USER = os.environ.get("PROFILE_USER", "moazzam71005")
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 
-PAPER, INK, CLAY = "#efe7da", "#17140f", "#c4572f"
-SAND, SOFT, PAPER_DIM = "#d6c9b3", "#6f665a", "#b9ad9a"
+LIGHT, DARK, BLUE = "#e8eaed", "#15171b", "#2457ff"
+RULE, GREY, GREY_ON_DARK = "#b9bec6", "#565c66", "#9aa1ac"
+BLUE_ON_DARK = "#7c9bff"
 
 
 def b64(path):
@@ -31,8 +32,8 @@ def b64(path):
 
 def fonts(*names):
     faces = {
-        "serif": ("IS", "normal", "serif.woff"),
-        "serif-italic": ("IS", "italic", "serif-italic.woff"),
+        "display": ("AR", "normal", "display.woff"),
+        "display-mid": ("AM", "normal", "display-mid.woff"),
         "mono": ("JB", "normal", "mono.woff"),
         "sans": ("IN", "normal", "sans.woff"),
         "sans-semibold": ("INB", "normal", "sans-semibold.woff"),
@@ -41,18 +42,14 @@ def fonts(*names):
     for n in names:
         fam, style, file = faces[n]
         css.append(f"@font-face{{font-family:{fam};font-style:{style};src:url(data:font/woff;base64,{b64('fonts/' + file)}) format('woff')}}")
-    css.append(".s{font-family:IS,Georgia,serif}.m{font-family:JB,ui-monospace,Consolas,monospace}"
+    css.append(".s{font-family:AR,'Arial Black',Arial,sans-serif;font-weight:400}.sm{font-family:AM,Arial,sans-serif}.m{font-family:JB,ui-monospace,Consolas,monospace}"
                ".t{font-family:IN,-apple-system,'Segoe UI',sans-serif}.tb{font-family:INB,IN,-apple-system,'Segoe UI',sans-serif}")
     return "".join(css)
 
 
-GRAIN = ('<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
-         '<feColorMatrix values="0 0 0 0 0.09  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 .55 0"/></filter>')
-
-
-def paper(w, h, color=PAPER, rx=18):
-    return (f'<rect width="{w}" height="{h}" rx="{rx}" fill="{color}"/>'
-            f'<rect width="{w}" height="{h}" rx="{rx}" filter="url(#grain)" opacity=".16"/>')
+def paper(w, h, color=LIGHT, rx=10):
+    edge = "#2c3037" if color == DARK else color
+    return f'<rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="{rx}" fill="{color}" stroke="{edge}" stroke-width="1.5"/>'
 
 
 def esc(s):
@@ -113,47 +110,36 @@ def user_info():
 
 def hero():
     W, H = 1200, 540
-    ax, aw, top, bottom = 800, 300, 92, 452
-    arch = f"M{ax},{bottom} V{top + aw/2} A{aw/2},{aw/2} 0 0 1 {ax + aw},{top + aw/2} V{bottom} Z"
-    ticker = "DEEP LEARNING ✦ AGENTIC AI ✦ COMPUTER VISION ✦ EXPLAINABLE MODELS ✦ IEEE FIT 2026 ✦ NUST ’27 ✦ "
+    px, py, pw, ph = 800, 92, 316, 376
+    ticker = "DEEP LEARNING / AGENTIC AI / COMPUTER VISION / EXPLAINABLE MODELS / IEEE FIT 2026 / NUST ’27 / "
     tw = len(ticker) * 15 * 0.6
-    badge = "DEEP LEARNING ✦ AGENTIC AI ✦ "
-    bx, by = 792, 430
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">Muhammad Moazzam Imran</title>
 <desc id="d">I design deep learning and agentic AI systems that can explain themselves. Software Engineering at NUST, TUKL Deep Learning Lab. Paper accepted at IEEE FIT 2026.</desc>
-<style>{fonts("serif", "serif-italic", "mono", "sans")}
+<style>{fonts("display", "mono", "sans")}
 @keyframes tick{{to{{transform:translateX(-{tw:.1f}px)}}}}.tick{{animation:tick 38s linear infinite}}
-@keyframes spin{{to{{transform:rotate(360deg)}}}}.spin{{transform-origin:{bx}px {by}px;animation:spin 22s linear infinite}}
-@keyframes rise{{from{{opacity:0;transform:translateY(18px)}}to{{opacity:1;transform:none}}}}
-.r1{{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}}.r2{{animation:rise .9s .15s cubic-bezier(.2,.7,.2,1) both}}.r3{{animation:rise .9s .3s cubic-bezier(.2,.7,.2,1) both}}
-@media (prefers-reduced-motion:reduce){{.tick,.spin,.r1,.r2,.r3{{animation:none}}}}
+@keyframes up{{from{{transform:translateY(100%)}}to{{transform:none}}}}.u{{transform-box:fill-box;animation:up .8s cubic-bezier(.2,.8,.2,1) both}}.u2{{animation-delay:.12s}}
+@keyframes slide{{from{{transform:translate(-26px,-26px)}}to{{transform:none}}}}.sl{{animation:slide .9s .35s cubic-bezier(.2,.8,.2,1) both}}
+@media (prefers-reduced-motion:reduce){{.tick,.u,.sl{{animation:none}}}}
 </style>
-<defs>{GRAIN}
-<clipPath id="arch"><path d="{arch}"/></clipPath>
-<clipPath id="card"><rect width="{W}" height="{H}" rx="18"/></clipPath>
-<path id="ring" d="M{bx-46},{by} a46,46 0 1 1 92,0 a46,46 0 1 1 -92,0"/>
+<defs>
+<clipPath id="card"><rect width="{W}" height="{H}" rx="10"/></clipPath>
+<clipPath id="l1"><rect x="40" y="96" width="740" height="138"/></clipPath>
+<clipPath id="l2"><rect x="40" y="234" width="740" height="130"/></clipPath>
+<clipPath id="ph"><rect x="{px}" y="{py}" width="{pw}" height="{ph}"/></clipPath>
 </defs>
 <g clip-path="url(#card)">
-{paper(W, H)}
-<text class="m" x="56" y="44" font-size="13" fill="{SOFT}" letter-spacing="1">M. MOAZZAM IMRAN — INDEX</text>
-<text class="m" x="{W-56}" y="44" font-size="13" fill="{SOFT}" letter-spacing="1" text-anchor="end">ISLAMABAD · 33.68° N 73.04° E</text>
-<line x1="56" y1="60" x2="{W-56}" y2="60" stroke="{INK}" stroke-opacity=".25"/>
-<g class="r1"><text class="m" x="60" y="118" font-size="14" fill="{CLAY}" letter-spacing="2">MUHAMMAD</text>
-<text class="s" x="50" y="252" font-size="172" font-style="italic" fill="{INK}" letter-spacing="-3">Moazzam</text></g>
-<text class="s r2" x="50" y="384" font-size="172" fill="{INK}" letter-spacing="-3">Imran<tspan fill="{CLAY}">.</tspan></text>
-<g class="r3"><text class="t" x="58" y="430" font-size="20" fill="{INK}">I design deep learning and agentic AI systems</text>
-<text class="t" x="58" y="458" font-size="20" fill="{INK}">that can explain themselves.</text></g>
-<circle cx="{ax + aw - 6}" cy="{top + 34}" r="78" fill="{CLAY}"/>
-<path d="{arch}" fill="none" stroke="{INK}" stroke-opacity=".55" transform="translate(-16 -16)"/>
-<g clip-path="url(#arch)"><rect x="{ax}" y="{top}" width="{aw}" height="{bottom-top}" fill="#c98b6e"/>
-<image x="{ax}" y="{top - 10}" width="{aw}" height="{aw*1.25:.0f}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{b64('photo.jpg')}"/></g>
-<text class="m" x="{ax + aw + 26}" y="{bottom}" font-size="11" fill="{SOFT}" letter-spacing="1.5" transform="rotate(-90 {ax + aw + 26} {bottom})">FIG. 1 — THE AUTHOR, 2026</text>
-<circle cx="{bx}" cy="{by}" r="60" fill="{PAPER}" stroke="{INK}"/>
-<g class="spin"><text class="m" font-size="11.2" fill="{INK}" letter-spacing="1.2"><textPath href="#ring">{badge}</textPath></text></g>
-<text class="s" x="{bx}" y="{by + 13}" font-size="38" font-style="italic" fill="{CLAY}" text-anchor="middle">’27</text>
-<rect x="0" y="{H-52}" width="{W}" height="52" fill="{INK}"/>
-<g class="tick"><text class="m" x="24" y="{H-20}" font-size="15" fill="{PAPER}">{esc(ticker * 4)}</text></g>
+{paper(W, H, DARK)}
+<text class="m" x="56" y="46" font-size="14" fill="{GREY_ON_DARK}">Muhammad Moazzam Imran</text>
+<text class="m" x="{W-56}" y="46" font-size="14" fill="{GREY_ON_DARK}" text-anchor="end">Islamabad, Pakistan</text>
+<g clip-path="url(#l1)"><text class="s u" x="50" y="220" font-size="109" fill="{LIGHT}">MOAZZAM</text></g>
+<g clip-path="url(#l2)"><text class="s u u2" x="50" y="344" font-size="109" fill="{LIGHT}">IMRAN</text></g>
+<text class="t" x="56" y="412" font-size="22" fill="{LIGHT}">I design deep learning and agentic AI systems</text>
+<text class="t" x="56" y="442" font-size="22" fill="{LIGHT}">that can explain themselves.</text>
+<rect class="sl" x="{px + 28}" y="{py - 22}" width="{pw}" height="{ph}" fill="{BLUE}"/>
+<g clip-path="url(#ph)"><image x="{px}" y="{py - 8}" width="{pw}" height="{pw*1.25:.0f}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{b64('photo.jpg')}"/></g>
+<rect x="0" y="{H-52}" width="{W}" height="52" fill="{BLUE}"/>
+<g class="tick"><text class="m" x="24" y="{H-20}" font-size="15" fill="#fff" xml:space="preserve">{esc(ticker * 4)}</text></g>
 </g>
 </svg>'''
 
@@ -199,101 +185,99 @@ def almanac(days, s, info):
         g = []
         for wd, c, day in cols[wk]:
             r = 2 if c == 0 else 3.6 if c <= 2 else 5.2 if c <= 5 else 6.6 if c <= 9 else 8
-            fill = SAND if c == 0 else CLAY
-            g.append(f'<circle cx="{gx + wk*step:.1f}" cy="{gy + wd*step*0.8:.1f}" r="{r}" fill="{fill}"><title>{c} on {day:%d %b %Y}</title></circle>')
+            fill = RULE if c == 0 else BLUE
+            g.append(f'<rect x="{gx + wk*step - r:.1f}" y="{gy + wd*step*0.8 - r:.1f}" width="{2*r}" height="{2*r}" fill="{fill}"/>')
             if wd == 0 and day.day <= 7 and day.month != last:
-                months.append(f'<text class="m" x="{gx + wk*step - 4:.1f}" y="{gy - 20}" font-size="11" fill="{SOFT}">{day:%b}</text>')
+                months.append(f'<text class="m" x="{gx + wk*step - 4:.1f}" y="{gy - 20}" font-size="11" fill="{GREY}">{day:%b}</text>')
                 last = day.month
         dots.append(f'<g class="w" style="animation-delay:{wk*0.07:.2f}s">{"".join(g)}</g>')
 
     def stat(x, label, value, unit=""):
-        return (f'<text class="m" x="{x}" y="0" font-size="12" fill="{SOFT}" letter-spacing="1.2">{label}</text>'
-                f'<text class="s" x="{x - 2}" y="58" font-size="64" fill="{INK}">{value}<tspan font-size="24" font-style="italic" fill="{SOFT}">{unit}</tspan></text>')
+        return (f'<text class="m" x="{x}" y="0" font-size="14" fill="{GREY}">{label}</text>'
+                f'<text class="s" x="{x - 2}" y="58" font-size="50" fill="{DARK}">{value}<tspan class="sm" font-size="20" fill="{GREY}">{unit}</tspan></text>')
 
     repos = info.get("public_repos", "—")
     upd = s["today"].strftime("%d.%m.%Y")
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">The year in commits</title>
 <desc id="d">{s["year"]} contributions in the last twelve months, {s["week"]} this week, current streak {s["current"]} days, longest {s["longest"]} days, {s["active"]} active days. Updated {upd}.</desc>
-<style>{fonts("serif", "serif-italic", "mono")}
+<style>{fonts("display", "display-mid", "mono")}
 .ln{{stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 3.2s cubic-bezier(.3,.6,.2,1) forwards}}@keyframes draw{{to{{stroke-dashoffset:0}}}}
 .ar{{opacity:0;animation:fade 1.2s 1.8s forwards}}@keyframes fade{{to{{opacity:1}}}}
 @keyframes ping{{0%{{r:7;opacity:.7}}100%{{r:26;opacity:0}}}}.ping{{animation:ping 1.8s ease-out infinite}}
-@keyframes breathe{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}.w{{animation:breathe 4.2s ease-in-out infinite}}
+@keyframes breathe{{0%,100%{{opacity:.6}}50%{{opacity:1}}}}.w{{animation:breathe 4.2s ease-in-out infinite}}
 @media (prefers-reduced-motion:reduce){{.ln{{animation:none;stroke-dashoffset:0}}.ar{{animation:none;opacity:1}}.ping,.w{{animation:none}}}}
 </style>
-<defs>{GRAIN}
-<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CLAY}" stop-opacity=".28"/><stop offset="1" stop-color="{CLAY}" stop-opacity="0"/></linearGradient></defs>
+<defs>
+<linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity=".28"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></linearGradient></defs>
 {paper(W, H)}
-<text class="m" x="56" y="44" font-size="13" fill="{SOFT}" letter-spacing="1">THE YEAR IN COMMITS — LIVE</text>
-<text class="m" x="{W-56}" y="44" font-size="13" fill="{SOFT}" letter-spacing="1" text-anchor="end">UPDATED {upd} · REDRAWN DAILY</text>
-<line x1="56" y1="60" x2="{W-56}" y2="60" stroke="{INK}" stroke-opacity=".25"/>
-<text class="s" x="46" y="250" font-size="200" fill="{INK}" letter-spacing="-4">{s["year"]}</text>
-<text class="s" x="56" y="292" font-size="28" font-style="italic" fill="{INK}">contributions in the last twelve months</text>
-<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{INK}" stroke-opacity=".25"/>
-<text class="m" x="{x0}" y="{base + 22}" font-size="11" fill="{SOFT}">26 WEEKS AGO</text>
-<text class="m" x="{x1}" y="{base + 22}" font-size="11" fill="{SOFT}" text-anchor="end">THIS WEEK</text>
+<text class="m" x="56" y="44" font-size="13" fill="{GREY}">The year in commits, live</text>
+<text class="m" x="{W-56}" y="44" font-size="13" fill="{GREY}" text-anchor="end">Updated {upd}, redrawn daily</text>
+<line x1="56" y1="60" x2="{W-56}" y2="60" stroke="{DARK}" stroke-opacity=".25"/>
+<text class="s" x="46" y="250" font-size="170" fill="{DARK}" letter-spacing="-6">{s["year"]}</text>
+<text class="sm" x="56" y="294" font-size="21" fill="{DARK}">contributions in the last twelve months</text>
+<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{DARK}" stroke-opacity=".25"/>
+<text class="m" x="{x0}" y="{base + 22}" font-size="11" fill="{GREY}">26 weeks ago</text>
+<text class="m" x="{x1}" y="{base + 22}" font-size="11" fill="{GREY}" text-anchor="end">This week</text>
 <path class="ar" d="{area}" fill="url(#fill)"/>
-<path class="ln" d="{line}" fill="none" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/>
-<circle class="ping" cx="{ex:.1f}" cy="{ey:.1f}" r="7" fill="none" stroke="{CLAY}" stroke-width="2"/>
-<circle cx="{ex:.1f}" cy="{ey:.1f}" r="6" fill="{CLAY}"/>
-<text class="s" x="{ex - 14:.1f}" y="{max(ey - 18, 84):.1f}" font-size="30" font-style="italic" fill="{CLAY}" text-anchor="end">{s["week"]} this week</text>
-<line x1="56" y1="326" x2="{W-56}" y2="326" stroke="{INK}" stroke-opacity=".25"/>
+<path class="ln" d="{line}" fill="none" stroke="{DARK}" stroke-width="4" stroke-linejoin="round"/>
+<circle class="ping" cx="{ex:.1f}" cy="{ey:.1f}" r="7" fill="none" stroke="{BLUE}" stroke-width="2"/>
+<circle cx="{ex:.1f}" cy="{ey:.1f}" r="6" fill="{BLUE}"/>
+<text class="s" x="{ex - 14:.1f}" y="{max(ey - 18, 84):.1f}" font-size="24" fill="{BLUE}" text-anchor="end">{s["week"]} this week</text>
+<line x1="56" y1="326" x2="{W-56}" y2="326" stroke="{DARK}" stroke-opacity=".25"/>
 <g transform="translate(58 356)">
-{stat(0, "CURRENT STREAK", s["current"], " days")}
-{stat(290, "LONGEST STREAK", s["longest"], " days")}
-{stat(580, "ACTIVE DAYS", s["active"], f" of {s['n']}")}
-{stat(870, "PUBLIC REPOS", repos)}
+{stat(0, "Current streak", s["current"], " days")}
+{stat(290, "Longest streak", s["longest"], " days")}
+{stat(580, "Active days", s["active"], f" of {s['n']}")}
+{stat(870, "Public repos", repos)}
 </g>
 {"".join(months)}
 {"".join(dots)}
-<text class="m" x="{W-56}" y="{H-22}" font-size="11" fill="{SOFT}" text-anchor="end">ONE DOT PER DAY · BIGGER MEANS BUSIER</text>
+<text class="m" x="{W-56}" y="{H-22}" font-size="11" fill="{GREY}" text-anchor="end">One square per day, bigger means busier</text>
 </svg>'''
 
 
 # ------------------------------------------------------------------ cards
 
 WORK = [
-    ("CineScout", "FINAL-YEAR PROJECT · TUKL", ["Picks the clearest frame of a heart MRI scout", "and explains the pick, sentence by sentence."], "48% exact vs 28% for a fixed guess"),
-    ("Skin lesions, explained", "IEEE FIT 2026 · FIRST AUTHOR", ["SAM 2 and a concept bottleneck: 7 lesion types,", "each scored on the dermatologist’s ABCD rule."], "0.980 macro AUC"),
-    ("Chest X-ray reports", "AGENTIC LLM · RAG · TUKL", ["Gathers evidence from the image, reads the", "radiology guidelines, then writes the report."], "BERTScore F1 0.91"),
-    ("Alzheimer’s, early", "MULTIMODAL · TUKL", ["Fuses brain MRI with clinical notes and shows", "where the model was looking."], "96% across three stages"),
-    ("DermSight", "EDGE AI · HACKATHON", ["Skin lesion screening built to run", "on the device itself."], "Grade 1 finalist, Alibaba Cloud"),
-    ("ISIC 2024", "KAGGLE CHALLENGE · MURABBI LAB", ["Image and tabular ensemble for spotting", "melanoma in a heavily imbalanced set."], "40k+ dermoscopic images"),
+    ("CineScout", "Final-year project, TUKL", ["Picks the clearest frame of a heart MRI scout", "and explains the pick, sentence by sentence."], "48% exact vs 28% for a fixed guess"),
+    ("Skin lesions, explained", "IEEE FIT 2026, first author", ["SAM 2 and a concept bottleneck: 7 lesion types,", "each scored on the dermatologist’s ABCD rule."], "0.980 macro AUC"),
+    ("Chest X-ray reports", "Agentic LLM and RAG, TUKL", ["Gathers evidence from the image, reads the", "radiology guidelines, then writes the report."], "BERTScore F1 0.91"),
+    ("Alzheimer’s, early", "Multimodal learning, TUKL", ["Fuses brain MRI with clinical notes and shows", "where the model was looking."], "96% across three stages"),
+    ("DermSight", "Edge AI, hackathon", ["Skin lesion screening built to run", "on the device itself."], "Grade 1 finalist, Alibaba Cloud"),
+    ("ISIC 2024", "Kaggle challenge, Murabbi Lab", ["Image and tabular ensemble for spotting", "melanoma in a heavily imbalanced set."], "40k+ dermoscopic images"),
 ]
 
 
 def card(i, title, kicker, lines, stat, dark, linked):
     W, H = 600, 330
-    bg, fg, sub = (INK, PAPER, PAPER_DIM) if dark else (PAPER, INK, SOFT)
-    arrow = f'<g class="ar"><text class="s" x="{W-40}" y="62" font-size="34" fill="{CLAY}" text-anchor="end">↗</text></g>' if linked else ''
+    bg, fg, sub, accent = (DARK, LIGHT, GREY_ON_DARK, BLUE_ON_DARK) if dark else (LIGHT, DARK, GREY, BLUE)
+    arrow = f'<g class="ar"><path d="M{W-62},60 L{W-42},40 M{W-58},40 H{W-42} V56" fill="none" stroke="{accent}" stroke-width="4"/></g>' if linked else ''
     body = "".join(f'<text class="t" x="40" y="{196 + k*28}" font-size="19" fill="{fg}" opacity=".88">{esc(l)}</text>' for k, l in enumerate(lines))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}: {esc(' '.join(lines))} {esc(stat)}">
-<style>{fonts("serif", "serif-italic", "mono", "sans")}
+<style>{fonts("display", "display-mid", "mono", "sans")}
 @keyframes nudge{{0%,80%,100%{{transform:none}}88%{{transform:translate(3px,-3px)}}}}.ar{{animation:nudge 5s {i*0.6:.1f}s infinite}}
 @media (prefers-reduced-motion:reduce){{.ar{{animation:none}}}}</style>
-<defs>{GRAIN}</defs>
 {paper(W, H, bg)}
-<text class="m" x="40" y="52" font-size="13" fill="{sub}" letter-spacing="1.4">{i:02d} — {esc(kicker)}</text>
+<text class="m" x="40" y="52" font-size="14" fill="{sub}">{esc(kicker)}</text>
 {arrow}
-<text class="s" x="36" y="140" font-size="58" fill="{fg}" letter-spacing="-1">{esc(title)}</text>
+<text class="s" x="36" y="134" font-size="40" fill="{fg}" letter-spacing="-.5">{esc(title)}</text>
 {body}
 <line x1="40" y1="266" x2="{W-40}" y2="266" stroke="{fg}" stroke-opacity=".2"/>
-<text class="s" x="40" y="302" font-size="26" font-style="italic" fill="{CLAY}">{esc(stat)}</text>
+<text class="sm" x="40" y="302" font-size="22" fill="{accent}">{esc(stat)}</text>
 </svg>'''
 
 
 def footer():
     W, H = 1200, 300
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="With intelligence comes responsibility, artificial or not. Open to research internships and graduate positions.">
-<style>{fonts("serif-italic", "mono")}
+<style>{fonts("display", "mono")}
 @keyframes blink{{0%,55%{{opacity:1}}56%,100%{{opacity:0}}}}.cur{{animation:blink 1.1s steps(1) infinite}}
 @media (prefers-reduced-motion:reduce){{.cur{{animation:none}}}}</style>
-<defs>{GRAIN}</defs>
-{paper(W, H, INK)}
-<text class="s" x="{W/2}" y="128" font-size="54" font-style="italic" fill="{PAPER}" text-anchor="middle">“With intelligence comes responsibility,</text>
-<text class="s" x="{W/2}" y="190" font-size="54" font-style="italic" fill="{PAPER}" text-anchor="middle">artificial or not.”</text>
-<text class="m" x="{W/2}" y="254" font-size="14" fill="{PAPER_DIM}" letter-spacing="1.5" text-anchor="middle">OPEN TO RESEARCH INTERNSHIPS AND GRADUATE POSITIONS<tspan class="cur" fill="{CLAY}"> ▍</tspan></text>
+{paper(W, H, BLUE)}
+<text class="s" x="{W/2}" y="122" font-size="48" fill="#fff" text-anchor="middle">“With intelligence comes responsibility,</text>
+<text class="s" x="{W/2}" y="184" font-size="48" fill="#fff" text-anchor="middle">artificial or not.”</text>
+<text class="m" x="{W/2}" y="254" font-size="17" fill="#fff" text-anchor="middle">Open to research internships and graduate positions<tspan class="cur">_</tspan></text>
 </svg>'''
 
 
