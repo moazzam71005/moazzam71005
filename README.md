@@ -50,7 +50,7 @@ Classifies 7 lesion types and scores asymmetry, border, colour and diameter, the
 <tr>
 <td width="50%" valign="top">
 
-**[Chest X-ray report agent](https://github.com/moazzam71005/Agentic_Document_Reasoning_for_evidence-grounded_chest_X-ray_report_generation)** · TUKL-DLL<br>
+**Chest X-ray report agent** · TUKL-DLL<br>
 <sub>multi-step LLM reasoning · RAG · IU X-Ray</sub>
 
 Collects image evidence, looks up radiology guidelines, then writes the report. Adapts the ADRE framework (Masood et al.) from EEG to chest X-ray.
