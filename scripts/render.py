@@ -252,22 +252,84 @@ WORK = [
 ]
 
 
+def motif(i, fg, bg, accent):
+    """A small looping drawing (88 x 88) that sums up project i. Returns (css, svg)."""
+    line = f'fill="none" stroke="{fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
+    hot = f'fill="none" stroke="{accent}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"'
+    if i == 1:  # bands sweep over the heart, then the clear frame is picked
+        return (
+            "@keyframes a{0%{transform:translateX(-62px)}54%,100%{transform:translateX(66px)}}.a{animation:a 5s linear infinite}"
+            "@keyframes b{0%,52%{opacity:0;transform:scale(1.18)}60%,94%{opacity:1;transform:none}100%{opacity:0}}"
+            ".b{transform-origin:44px 44px;animation:b 5s ease-out infinite}",
+            f'<clipPath id="c"><rect x="10" y="10" width="68" height="68"/></clipPath>'
+            f'<g clip-path="url(#c)"><path d="M44,71 C20,54 14,43 14,33 C14,23 21,17 29,17 C36,17 41,21 44,27 C47,21 52,17 59,17 C67,17 74,23 74,33 C74,43 68,54 44,71 Z" fill="{fg}"/>'
+            f'<g class="a" transform="translate(66 0)"><rect x="24" y="0" width="12" height="88" fill="{bg}"/><rect x="50" y="0" width="12" height="88" fill="{bg}"/></g></g>'
+            f'<path class="b" d="M4,20 V4 H20 M68,4 H84 V20 M84,68 V84 H68 M20,84 H4 V68" {hot}/>')
+    if i == 2:  # the lesion is outlined, then its four ABCD scores fill in
+        bars = "".join(f'<rect x="72" y="{12 + k*18}" width="12" height="12" fill="{fg}" opacity=".2"/>'
+                       f'<rect class="b" style="animation-delay:{k*.3:.1f}s" x="72" y="{12 + k*18}" width="12" height="12" fill="{accent}"/>' for k in range(4))
+        blob = "M30,16 C42,9 54,18 55,31 C56,41 62,48 54,59 C46,70 31,74 20,65 C9,57 6,45 11,34 C15,25 20,21 30,16 Z"
+        return (
+            "@keyframes a{0%{stroke-dashoffset:100}40%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}"
+            ".a{stroke-dasharray:100;animation:a 5s ease-in-out infinite}"
+            "@keyframes b{0%,40%{opacity:0}46%,74%{opacity:1}82%,100%{opacity:0}}.b{animation:b 5s infinite both}",
+            f'<path d="{blob}" fill="{fg}" opacity=".3" transform="translate(5 6) scale(.86)"/>'
+            f'<path class="a" pathLength="100" d="{blob}" {hot}/>{bars}')
+    if i == 3:  # a scan line reads the ribs, then the report is written
+        ribs = "".join(f'<path d="M22,{y} C10,{y-5} 3,{y+2} 4,{y+11} M22,{y} C34,{y-5} 41,{y+2} 40,{y+11}" {line}/>' for y in (22, 37, 52))
+        rows = "".join(f'<path class="b" pathLength="100" style="animation-delay:{k*.45:.2f}s" d="M54,{18 + k*17} H{x}" {hot}/>' for k, x in enumerate((84, 78, 84, 68)))
+        return (
+            "@keyframes a{0%{transform:translateY(0);opacity:1}30%{transform:translateY(68px);opacity:1}36%,100%{transform:translateY(68px);opacity:0}}.a{animation:a 5.5s ease-in-out infinite}"
+            "@keyframes b{0%,26%{stroke-dashoffset:101;opacity:0}27%{opacity:1}36%,72%{stroke-dashoffset:0;opacity:1}80%,100%{stroke-dashoffset:0;opacity:0}}"
+            ".b{stroke-dasharray:101;animation:b 5.5s linear infinite both}",
+            f'<path d="M22,10 V74" {line}/>{ribs}<path class="a" d="M2,10 H42" {hot}/>{rows}')
+    if i == 4:  # scan and notes flow together, and the region that mattered lights up
+        brain = "M22,62 C10,62 4,52 9,43 C3,33 10,22 21,22 C25,10 42,7 49,15 C61,10 74,18 74,30 C84,35 85,50 75,55 C73,64 62,67 55,62 C52,68 50,74 51,81 H42 C42,73 40,67 36,63 C31,66 26,65 22,62 Z"
+        return (
+            "@keyframes a{0%,100%{transform:scale(.35);opacity:.25}50%{transform:scale(1);opacity:1}}"
+            ".a{transform-box:fill-box;transform-origin:center;animation:a 3.2s ease-in-out infinite}"
+            "@keyframes b{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2);opacity:0}}"
+            ".b{transform-box:fill-box;transform-origin:center;animation:b 3.2s ease-out infinite}",
+            f'<path d="{brain}" {line}/><path d="M21,22 C22,30 28,33 34,31 M49,15 C45,21 46,27 51,30 M9,43 C16,41 21,44 22,50 M74,30 C68,31 65,35 66,40" {line}/>'
+            f'<circle class="b" cx="46" cy="46" r="10" fill="none" stroke="{accent}" stroke-width="3"/><circle class="a" cx="46" cy="46" r="10" fill="{accent}"/>')
+    if i == 5:  # a phone checks a spot on its own
+        return (
+            "@keyframes a{0%{transform:translateY(0);opacity:1}45%{transform:translateY(46px);opacity:1}50%,100%{transform:translateY(46px);opacity:0}}.a{animation:a 4.5s ease-in-out infinite}"
+            "@keyframes spot{0%,48%{opacity:1}54%,94%{opacity:0}100%{opacity:1}}.spot{animation:spot 4.5s infinite}"
+            "@keyframes b{0%,52%{stroke-dashoffset:101;opacity:0}53%{opacity:1}66%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}"
+            ".b{stroke-dasharray:101;animation:b 4.5s ease-out infinite}",
+            f'<rect x="20" y="3" width="48" height="82" rx="8" {line}/><path d="M39,76 H49" {line}/>'
+            f'<path class="spot" d="M41,30 C49,26 56,34 53,42 C51,50 40,52 36,45 C32,39 34,33 41,30 Z" fill="{fg}" opacity="0"/>'
+            f'<path class="a" d="M26,14 H62" {hot}/><path class="b" pathLength="100" d="M32,40 L41,49 L57,30" {hot} style="stroke-width:6"/>')
+    # 6: one malignant case found among many
+    dots = "".join(f'<circle cx="{9 + c*14}" cy="{9 + r*14}" r="3.6" fill="{fg}" opacity=".38"/>' for r in range(6) for c in range(6) if (r, c) != (2, 4))
+    return (
+        "@keyframes a{0%{transform:translate(-42px,-14px)}18%{transform:translate(-14px,28px)}36%{transform:translate(14px,-28px)}54%,100%{transform:none}}"
+        ".a{animation:a 5s cubic-bezier(.6,0,.3,1) infinite}"
+        "@keyframes b{0%,52%{opacity:.25;transform:scale(.6)}60%,95%{opacity:1;transform:none}100%{opacity:.25;transform:scale(.6)}}"
+        ".b{transform-origin:65px 37px;animation:b 5s infinite}",
+        f'{dots}<circle class="b" cx="65" cy="37" r="6" fill="{accent}"/><circle class="a" cx="65" cy="37" r="14" fill="none" stroke="{accent}" stroke-width="3.5"/>')
+
+
 def card(i, title, kicker, lines, stat, dark, linked):
-    W, H = 600, 330
+    W, H = 600, 350
     bg, fg, sub, accent = (DARK, LIGHT, GREY_ON_DARK, BLUE_ON_DARK) if dark else (LIGHT, DARK, GREY, BLUE)
-    arrow = f'<g class="ar"><path d="M{W-62},60 L{W-42},40 M{W-58},40 H{W-42} V56" fill="none" stroke="{accent}" stroke-width="4"/></g>' if linked else ''
-    body = "".join(f'<text class="t" x="40" y="{196 + k*28}" font-size="19" fill="{fg}" opacity=".88">{esc(l)}</text>' for k, l in enumerate(lines))
+    arrow = f'<path class="ar" d="M{W-62},322 L{W-42},302 M{W-58},302 H{W-42} V318" fill="none" stroke="{accent}" stroke-width="4"/>' if linked else ""
+    body = "".join(f'<text class="t" x="40" y="{212 + k*28}" font-size="19" fill="{fg}" opacity=".88">{esc(l)}</text>' for k, l in enumerate(lines))
+    css, art = motif(i, fg, bg, accent)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}: {esc(' '.join(lines))} {esc(stat)}">
 <style>{fonts("display", "display-mid", "mono", "sans")}
 @keyframes nudge{{0%,80%,100%{{transform:none}}88%{{transform:translate(3px,-3px)}}}}.ar{{animation:nudge 5s {i*0.6:.1f}s infinite}}
-@media (prefers-reduced-motion:reduce){{.ar{{animation:none}}}}</style>
+{css}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
 {paper(W, H, bg)}
 <text class="m" x="40" y="52" font-size="14" fill="{sub}">{esc(kicker)}</text>
-{arrow}
-<text class="s" x="36" y="134" font-size="40" fill="{fg}" letter-spacing="-.5">{esc(title)}</text>
+<g transform="translate({W - 40 - 88} 26)">{art}</g>
+<text class="s" x="36" y="158" font-size="40" fill="{fg}" letter-spacing="-.5">{esc(title)}</text>
 {body}
-<line x1="40" y1="266" x2="{W-40}" y2="266" stroke="{fg}" stroke-opacity=".2"/>
-<text class="sm" x="40" y="302" font-size="22" fill="{accent}">{esc(stat)}</text>
+<line x1="40" y1="282" x2="{W-40}" y2="282" stroke="{fg}" stroke-opacity=".2"/>
+<text class="sm" x="40" y="319" font-size="22" fill="{accent}">{esc(stat)}</text>
+{arrow}
 </svg>'''
 
 
