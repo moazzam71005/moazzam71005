@@ -34,7 +34,6 @@ def fonts(*names):
     faces = {
         "display": ("AR", "normal", "display.woff"),
         "display-mid": ("AM", "normal", "display-mid.woff"),
-        "mono": ("JB", "normal", "mono.woff"),
         "sans": ("IN", "normal", "sans.woff"),
         "sans-semibold": ("INB", "normal", "sans-semibold.woff"),
     }
@@ -42,7 +41,7 @@ def fonts(*names):
     for n in names:
         fam, style, file = faces[n]
         css.append(f"@font-face{{font-family:{fam};font-style:{style};src:url(data:font/woff;base64,{b64('fonts/' + file)}) format('woff')}}")
-    css.append(".s{font-family:AR,'Arial Black',Arial,sans-serif;font-weight:400}.sm{font-family:AM,Arial,sans-serif}.m{font-family:JB,ui-monospace,Consolas,monospace}"
+    css.append(".s{font-family:AR,'Arial Black',Arial,sans-serif;font-weight:400}.sm{font-family:AM,Arial,sans-serif}"
                ".t{font-family:IN,-apple-system,'Segoe UI',sans-serif}.tb{font-family:INB,IN,-apple-system,'Segoe UI',sans-serif}")
     return "".join(css)
 
@@ -143,13 +142,14 @@ def hero():
         f'<text class="s" x="26" y="302" font-size="44" fill="#fff">{a}</text><text class="s" x="26" y="346" font-size="44" fill="#fff">{b}</text></g>'
         for k, ((a, b), art) in enumerate(zip(ROLES, role_art())))
     on = 100 / n
-    ticker = "DEEP LEARNING / AGENTIC AI / COMPUTER VISION / EXPLAINABLE MODELS / IEEE FIT 2026 / NUST ’27 / "
-    tw = len(ticker) * 15 * 0.6
+    ticker = "Deep learning / Agentic AI / Computer vision / Explainable models / IEEE FIT 2026 / NUST ’27 / "
+    tw = 962  # width of one copy; textLength below holds it to this so the loop has no jump
+    strip = "".join(f'<text class="sm" x="{24 + k * tw}" y="{H - 19}" font-size="21" fill="#fff" textLength="{tw}" xml:space="preserve">{esc(ticker)}</text>' for k in range(3))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">Muhammad Moazzam Imran</title>
 <desc id="d">Software engineer, AI researcher, agent builder, published author. I design deep learning and agentic AI systems that can explain themselves. Software Engineering at NUST, TUKL Deep Learning Lab. Paper accepted at IEEE FIT 2026.</desc>
-<style>{fonts("display", "mono", "sans")}
-@keyframes tick{{to{{transform:translateX(-{tw:.1f}px)}}}}.tick{{animation:tick 38s linear infinite}}
+<style>{fonts("display", "display-mid", "sans")}
+@keyframes tick{{to{{transform:translateX(-{tw}px)}}}}.tick{{animation:tick 38s linear infinite}}
 @keyframes up{{from{{transform:translateY(100%)}}to{{transform:none}}}}.u{{transform-box:fill-box;animation:up .8s cubic-bezier(.2,.8,.2,1) both}}.u2{{animation-delay:.12s}}
 @keyframes grow{{from{{transform:scaleY(0)}}to{{transform:none}}}}.sl{{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}}
 @keyframes role{{0%{{opacity:0;transform:translateY(16px)}}{on*.12:.2f}%,{on*.9:.2f}%{{opacity:1;transform:none}}{on:.2f}%,100%{{opacity:0;transform:translateY(-12px)}}}}.role{{animation:role {cycle}s ease-out infinite both}}
@@ -168,16 +168,16 @@ def hero():
 </defs>
 <g clip-path="url(#card)">
 {paper(W, H, DARK)}
-<text class="m" x="56" y="46" font-size="14" fill="{GREY_ON_DARK}">Muhammad Moazzam Imran</text>
-<text class="m" x="{W-56}" y="46" font-size="14" fill="{GREY_ON_DARK}" text-anchor="end">Islamabad, Pakistan</text>
+<g transform="translate(0 -24)">
 <g clip-path="url(#l1)"><text class="s u" x="50" y="220" font-size="109" fill="{LIGHT}">MOAZZAM</text></g>
 <g clip-path="url(#l2)"><text class="s u u2" x="50" y="344" font-size="109" fill="{LIGHT}">IMRAN</text></g>
 <text class="t" x="56" y="412" font-size="22" fill="{LIGHT}">I design deep learning and agentic AI systems</text>
 <text class="t" x="56" y="442" font-size="22" fill="{LIGHT}">that can explain themselves.</text>
 <rect class="sl" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="{BLUE}"/>
 <g transform="translate({px} {py})">{panel}</g>
+</g>
 <rect x="0" y="{H-52}" width="{W}" height="52" fill="{BLUE}"/>
-<g class="tick"><text class="m" x="24" y="{H-20}" font-size="15" fill="#fff" xml:space="preserve">{esc(ticker * 4)}</text></g>
+<g class="tick">{strip}</g>
 </g>
 </svg>'''
 
@@ -226,20 +226,20 @@ def almanac(days, s, info):
             fill = RULE if c == 0 else BLUE
             g.append(f'<rect x="{gx + wk*step - r:.1f}" y="{gy + wd*step*0.8 - r:.1f}" width="{2*r}" height="{2*r}" fill="{fill}"/>')
             if wd == 0 and day.day <= 7 and day.month != last:
-                months.append(f'<text class="m" x="{gx + wk*step - 4:.1f}" y="{gy - 20}" font-size="11" fill="{GREY}">{day:%b}</text>')
+                months.append(f'<text class="t" x="{gx + wk*step - 4:.1f}" y="{gy - 20}" font-size="16" fill="{GREY}">{day:%b}</text>')
                 last = day.month
         dots.append(f'<g class="w" style="animation-delay:{wk*0.07:.2f}s">{"".join(g)}</g>')
 
     def stat(x, label, value, unit=""):
-        return (f'<text class="m" x="{x}" y="0" font-size="14" fill="{GREY}">{label}</text>'
+        return (f'<text class="t" x="{x}" y="0" font-size="18" fill="{GREY}">{label}</text>'
                 f'<text class="s" x="{x - 2}" y="58" font-size="50" fill="{DARK}">{value}<tspan class="sm" font-size="20" fill="{GREY}">{unit}</tspan></text>')
 
     repos = info.get("public_repos", "—")
-    upd = s["today"].strftime("%d.%m.%Y")
+    upd = s["today"].strftime("%d %b %Y").lstrip("0")
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">The year in commits</title>
 <desc id="d">{s["year"]} contributions in the last twelve months, {s["week"]} this week, current streak {s["current"]} days, longest {s["longest"]} days, {s["active"]} active days. Updated {upd}.</desc>
-<style>{fonts("display", "display-mid", "mono")}
+<style>{fonts("display", "display-mid", "sans")}
 .ln{{stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 3.2s cubic-bezier(.3,.6,.2,1) forwards}}@keyframes draw{{to{{stroke-dashoffset:0}}}}
 .ar{{opacity:0;animation:fade 1.2s 1.8s forwards}}@keyframes fade{{to{{opacity:1}}}}
 @keyframes ping{{0%{{r:7;opacity:.7}}100%{{r:26;opacity:0}}}}.ping{{animation:ping 1.8s ease-out infinite}}
@@ -249,14 +249,14 @@ def almanac(days, s, info):
 <defs>
 <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity=".28"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></linearGradient></defs>
 {paper(W, H)}
-<text class="m" x="56" y="44" font-size="13" fill="{GREY}">The year in commits, live</text>
-<text class="m" x="{W-56}" y="44" font-size="13" fill="{GREY}" text-anchor="end">Updated {upd}, redrawn daily</text>
+<text class="t" x="56" y="42" font-size="18" fill="{GREY}">The year in commits, live</text>
+<text class="t" x="{W-56}" y="42" font-size="18" fill="{GREY}" text-anchor="end">Updated {upd}, redrawn daily</text>
 <line x1="56" y1="60" x2="{W-56}" y2="60" stroke="{DARK}" stroke-opacity=".25"/>
 <text class="s" x="46" y="250" font-size="170" fill="{DARK}" letter-spacing="-6">{s["year"]}</text>
 <text class="sm" x="56" y="294" font-size="21" fill="{DARK}">contributions in the last twelve months</text>
 <line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{DARK}" stroke-opacity=".25"/>
-<text class="m" x="{x0}" y="{base + 22}" font-size="11" fill="{GREY}">26 weeks ago</text>
-<text class="m" x="{x1}" y="{base + 22}" font-size="11" fill="{GREY}" text-anchor="end">This week</text>
+<text class="t" x="{x0}" y="{base + 25}" font-size="16" fill="{GREY}">26 weeks ago</text>
+<text class="t" x="{x1}" y="{base + 25}" font-size="16" fill="{GREY}" text-anchor="end">This week</text>
 <path class="ar" d="{area}" fill="url(#fill)"/>
 <path class="ln" d="{line}" fill="none" stroke="{DARK}" stroke-width="4" stroke-linejoin="round"/>
 <circle class="ping" cx="{ex:.1f}" cy="{ey:.1f}" r="7" fill="none" stroke="{BLUE}" stroke-width="2"/>
@@ -271,7 +271,7 @@ def almanac(days, s, info):
 </g>
 {"".join(months)}
 {"".join(dots)}
-<text class="m" x="{W-56}" y="{H-22}" font-size="11" fill="{GREY}" text-anchor="end">One square per day, bigger means busier</text>
+<text class="t" x="{W-56}" y="{H-22}" font-size="16" fill="{GREY}" text-anchor="end">One square per day, bigger means busier</text>
 </svg>'''
 
 
@@ -350,20 +350,20 @@ def card(i, title, kicker, lines, stat, dark, linked):
     W, H = 600, 350
     bg, fg, sub, accent = (DARK, LIGHT, GREY_ON_DARK, BLUE_ON_DARK) if dark else (LIGHT, DARK, GREY, BLUE)
     arrow = f'<path class="ar" d="M{W-62},322 L{W-42},302 M{W-58},302 H{W-42} V318" fill="none" stroke="{accent}" stroke-width="4"/>' if linked else ""
-    body = "".join(f'<text class="t" x="40" y="{212 + k*28}" font-size="19" fill="{fg}" opacity=".88">{esc(l)}</text>' for k, l in enumerate(lines))
+    body = "".join(f'<text class="t" x="40" y="{208 + k*30}" font-size="22" fill="{fg}">{esc(l)}</text>' for k, l in enumerate(lines))
     css, art = motif(i, fg, bg, accent)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}: {esc(' '.join(lines))} {esc(stat)}">
-<style>{fonts("display", "display-mid", "mono", "sans")}
+<style>{fonts("display", "display-mid", "sans")}
 @keyframes nudge{{0%,80%,100%{{transform:none}}88%{{transform:translate(3px,-3px)}}}}.ar{{animation:nudge 5s {i*0.6:.1f}s infinite}}
 {css}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
 {paper(W, H, bg)}
-<text class="m" x="40" y="52" font-size="14" fill="{sub}">{esc(kicker)}</text>
+<text class="t" x="40" y="62" font-size="22" fill="{sub}">{esc(kicker)}</text>
 <g transform="translate({W - 40 - 88} 26)">{art}</g>
-<text class="s" x="36" y="158" font-size="40" fill="{fg}" letter-spacing="-.5">{esc(title)}</text>
+<text class="s" x="36" y="156" font-size="40" fill="{fg}" letter-spacing="-.5">{esc(title)}</text>
 {body}
 <line x1="40" y1="282" x2="{W-40}" y2="282" stroke="{fg}" stroke-opacity=".2"/>
-<text class="sm" x="40" y="319" font-size="22" fill="{accent}">{esc(stat)}</text>
+<text class="sm" x="40" y="320" font-size="25" fill="{accent}">{esc(stat)}</text>
 {arrow}
 </svg>'''
 
@@ -371,13 +371,11 @@ def card(i, title, kicker, lines, stat, dark, linked):
 def footer():
     W, H = 1200, 300
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="With intelligence comes responsibility, artificial or not. Open to research internships and graduate positions.">
-<style>{fonts("display", "mono")}
-@keyframes blink{{0%,55%{{opacity:1}}56%,100%{{opacity:0}}}}.cur{{animation:blink 1.1s steps(1) infinite}}
-@media (prefers-reduced-motion:reduce){{.cur{{animation:none}}}}</style>
+<style>{fonts("display", "sans")}</style>
 {paper(W, H, BLUE)}
 <text class="s" x="{W/2}" y="122" font-size="48" fill="#fff" text-anchor="middle">“With intelligence comes responsibility,</text>
 <text class="s" x="{W/2}" y="184" font-size="48" fill="#fff" text-anchor="middle">artificial or not.”</text>
-<text class="m" x="{W/2}" y="254" font-size="17" fill="#fff" text-anchor="middle">Open to research internships and graduate positions<tspan class="cur">_</tspan></text>
+<text class="t" x="{W/2}" y="254" font-size="24" fill="#fff" text-anchor="middle">Open to research internships and graduate positions</text>
 </svg>'''
 
 
