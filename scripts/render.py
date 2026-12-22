@@ -1,11 +1,11 @@
 """Render the profile README images.
 
-assets/hero.svg      poster with name, comic portrait and a moving ticker
+assets/hero.svg      poster with name, a panel cycling through roles, and a moving ticker
 assets/almanac.svg   live GitHub activity (redrawn daily by .github/workflows/refresh.yml)
 assets/work-NN.svg   one card per project
 assets/footer.svg    closing quote
 
-Standard library only. Fonts (SIL OFL) and the photo live in assets/ and are embedded,
+Standard library only. Fonts (SIL OFL) live in assets/ and are embedded,
 because GitHub shows SVGs as images and an image cannot load outside files.
 """
 import base64
@@ -108,28 +108,63 @@ def user_info():
 # ------------------------------------------------------------------ hero
 
 
+ROLES = [("Software", "Engineer"), ("AI", "Researcher"), ("Agent", "Builder"), ("Published", "Author")]
+ROLE_SECONDS = 3
+
+
+def role_art():
+    """One moving line drawing per role, in a 354 x 230 area."""
+    w = 'fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"'
+    code = (f'<path class="lt" d="M112,78 L62,128 L112,178" {w}/><path class="gt" d="M242,78 L292,128 L242,178" {w}/>'
+            f'<path d="M198,66 L156,190" {w}/>')
+    cols = [(70, (78, 128, 178)), (177, (58, 105, 151, 198)), (284, (100, 156))]
+    edges = [(x1, y1, x2, y2) for (x1, a), (x2, b) in zip(cols, cols[1:]) for y1 in a for y2 in b]
+    net = "".join(f'<path d="M{x1},{y1} L{x2},{y2}" stroke="#fff" stroke-width="2" opacity=".4"/>' for x1, y1, x2, y2 in edges)
+    net += "".join(f'<path class="flow" pathLength="100" style="animation-delay:{(k * 7 % 12) * -.13:.2f}s" d="M{x1},{y1} L{x2},{y2}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
+                   for k, (x1, y1, x2, y2) in enumerate(edges) if k % 2 == 0)
+    net += "".join(f'<circle cx="{x}" cy="{y}" r="13" fill="{DARK}" stroke="#fff" stroke-width="5"/>' for x, ys in cols for y in ys)
+    tools = "".join(f'<g transform="rotate({k * 120} 177 128)"><path d="M177,98 V66" stroke="#fff" stroke-width="5"/><rect x="162" y="36" width="30" height="30" rx="6" fill="#fff"/></g>' for k in range(3))
+    agent = (f'<circle cx="177" cy="128" r="77" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 12" stroke-linecap="round" opacity=".7"/>'
+             f'<g class="orbit">{tools}</g><circle cx="177" cy="128" r="32" fill="{DARK}" stroke="#fff" stroke-width="7"/><circle class="beat" cx="177" cy="128" r="10" fill="#fff"/>')
+    rows = "".join(f'<path class="write" pathLength="100" style="animation-delay:{k * .3:.1f}s" d="M140,{98 + k * 24} H{x}" {w}/>' for k, x in enumerate((214, 200, 214, 176)))
+    page = f'<path d="M116,48 H204 L238,82 V204 H116 Z" {w}/><path d="M204,48 V82 H238" {w}/>{rows}'
+    return [code, net, agent, page]
+
+
 def hero():
     W, H = 1200, 540
-    px, py, pw = 790, 64, 354
-    ph = H - 52 - py
-    pic = round(pw * 1410 / 1180)  # portrait.png aspect
+    px, py, pw, ph = 790, 80, 354, 376
+    n, cycle = len(ROLES), len(ROLES) * ROLE_SECONDS
+    seg = (pw - 56 - 8 * (n - 1)) / n
+    panel = "".join(
+        f'<rect x="{28 + k * (seg + 8):.1f}" y="24" width="{seg:.1f}" height="5" fill="#fff" opacity=".3"/>'
+        f'<rect class="bar" style="animation-delay:{k * ROLE_SECONDS}s" x="{28 + k * (seg + 8):.1f}" y="24" width="{seg:.1f}" height="5" fill="#fff"/>'
+        f'<g class="role{" first" if k == 0 else ""}" style="animation-delay:{k * ROLE_SECONDS}s"><g transform="translate(0 20)">{art}</g>'
+        f'<text class="s" x="26" y="302" font-size="44" fill="#fff">{a}</text><text class="s" x="26" y="346" font-size="44" fill="#fff">{b}</text></g>'
+        for k, ((a, b), art) in enumerate(zip(ROLES, role_art())))
+    on = 100 / n
     ticker = "DEEP LEARNING / AGENTIC AI / COMPUTER VISION / EXPLAINABLE MODELS / IEEE FIT 2026 / NUST ’27 / "
     tw = len(ticker) * 15 * 0.6
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
 <title id="t">Muhammad Moazzam Imran</title>
-<desc id="d">I design deep learning and agentic AI systems that can explain themselves. Software Engineering at NUST, TUKL Deep Learning Lab. Paper accepted at IEEE FIT 2026.</desc>
+<desc id="d">Software engineer, AI researcher, agent builder, published author. I design deep learning and agentic AI systems that can explain themselves. Software Engineering at NUST, TUKL Deep Learning Lab. Paper accepted at IEEE FIT 2026.</desc>
 <style>{fonts("display", "mono", "sans")}
 @keyframes tick{{to{{transform:translateX(-{tw:.1f}px)}}}}.tick{{animation:tick 38s linear infinite}}
 @keyframes up{{from{{transform:translateY(100%)}}to{{transform:none}}}}.u{{transform-box:fill-box;animation:up .8s cubic-bezier(.2,.8,.2,1) both}}.u2{{animation-delay:.12s}}
 @keyframes grow{{from{{transform:scaleY(0)}}to{{transform:none}}}}.sl{{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}}
-@keyframes pop{{from{{transform:translateY(60px);opacity:0}}to{{transform:none;opacity:1}}}}.po{{animation:pop .8s .35s cubic-bezier(.2,.8,.2,1) both}}
-@media (prefers-reduced-motion:reduce){{.tick,.u,.sl,.po{{animation:none}}}}
+@keyframes role{{0%{{opacity:0;transform:translateY(16px)}}{on*.12:.2f}%,{on*.9:.2f}%{{opacity:1;transform:none}}{on:.2f}%,100%{{opacity:0;transform:translateY(-12px)}}}}.role{{animation:role {cycle}s ease-out infinite both}}
+@keyframes bar{{0%{{transform:scaleX(0)}}{on:.2f}%,99.9%{{transform:none}}100%{{transform:scaleX(0)}}}}.bar{{transform-box:fill-box;transform-origin:left;animation:bar {cycle}s linear infinite both}}
+@keyframes lt{{50%{{transform:translateX(-12px)}}}}.lt{{animation:lt 1.5s ease-in-out infinite}}@keyframes gt{{50%{{transform:translateX(12px)}}}}.gt{{animation:gt 1.5s ease-in-out infinite}}
+@keyframes flow{{from{{stroke-dashoffset:20}}to{{stroke-dashoffset:-120}}}}.flow{{stroke-dasharray:16 200;animation:flow 1.5s linear infinite}}
+@keyframes orbit{{to{{transform:rotate(360deg)}}}}.orbit{{transform-origin:177px 128px;animation:orbit 9s linear infinite}}
+@keyframes beat{{50%{{transform:scale(1.5)}}}}.beat{{transform-origin:177px 128px;animation:beat 1.5s ease-in-out infinite}}
+@keyframes write{{0%{{stroke-dashoffset:101;opacity:0}}1%{{opacity:1}}22%,85%{{stroke-dashoffset:0;opacity:1}}100%{{stroke-dashoffset:0;opacity:0}}}}.write{{stroke-dasharray:101;animation:write 3s linear infinite both}}
+@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.role{{opacity:0}}.first{{opacity:1}}.flow{{opacity:0}}}}
 </style>
 <defs>
 <clipPath id="card"><rect width="{W}" height="{H}" rx="10"/></clipPath>
 <clipPath id="l1"><rect x="40" y="96" width="740" height="138"/></clipPath>
 <clipPath id="l2"><rect x="40" y="234" width="740" height="130"/></clipPath>
-<clipPath id="ph"><rect x="{px}" y="{py}" width="{pw}" height="{ph}"/></clipPath>
 </defs>
 <g clip-path="url(#card)">
 {paper(W, H, DARK)}
@@ -139,8 +174,8 @@ def hero():
 <g clip-path="url(#l2)"><text class="s u u2" x="50" y="344" font-size="109" fill="{LIGHT}">IMRAN</text></g>
 <text class="t" x="56" y="412" font-size="22" fill="{LIGHT}">I design deep learning and agentic AI systems</text>
 <text class="t" x="56" y="442" font-size="22" fill="{LIGHT}">that can explain themselves.</text>
-<g clip-path="url(#ph)"><rect class="sl" x="{px}" y="{py + 44}" width="{pw}" height="{ph - 44}" fill="{BLUE}"/>
-<image class="po" x="{px - 2}" y="{H - 52 - pic - 2}" width="{pw + 4}" height="{pic + 5}" href="data:image/png;base64,{b64('portrait.png')}"/></g>
+<rect class="sl" x="{px}" y="{py}" width="{pw}" height="{ph}" rx="8" fill="{BLUE}"/>
+<g transform="translate({px} {py})">{panel}</g>
 <rect x="0" y="{H-52}" width="{W}" height="52" fill="{BLUE}"/>
 <g class="tick"><text class="m" x="24" y="{H-20}" font-size="15" fill="#fff" xml:space="preserve">{esc(ticker * 4)}</text></g>
 </g>

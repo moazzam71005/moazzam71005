@@ -1,4 +1,4 @@
-<img src="./assets/hero.svg" width="100%" alt="Muhammad Moazzam Imran. I design deep learning and agentic AI systems that can explain themselves. NUST, class of 2027. Paper accepted at IEEE FIT 2026." />
+<img src="./assets/hero.svg" width="100%" alt="Muhammad Moazzam Imran. Software engineer, AI researcher, agent builder, published author. I design deep learning and agentic AI systems that can explain themselves. NUST, class of 2027. Paper accepted at IEEE FIT 2026." />
 
 <p align="center">
 <a href="https://linkedin.com/in/m-moazzam-imran-4a3a20293">LinkedIn</a> &nbsp;/&nbsp;
