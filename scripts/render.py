@@ -1,6 +1,6 @@
 """Render the profile README images.
 
-assets/hero.svg      poster with name, portrait and a moving ticker
+assets/hero.svg      poster with name, comic portrait and a moving ticker
 assets/almanac.svg   live GitHub activity (redrawn daily by .github/workflows/refresh.yml)
 assets/work-NN.svg   one card per project
 assets/footer.svg    closing quote
@@ -110,7 +110,9 @@ def user_info():
 
 def hero():
     W, H = 1200, 540
-    px, py, pw, ph = 800, 92, 316, 376
+    px, py, pw = 790, 64, 354
+    ph = H - 52 - py
+    pic = round(pw * 1410 / 1180)  # portrait.png aspect
     ticker = "DEEP LEARNING / AGENTIC AI / COMPUTER VISION / EXPLAINABLE MODELS / IEEE FIT 2026 / NUST ’27 / "
     tw = len(ticker) * 15 * 0.6
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="t d">
@@ -119,8 +121,9 @@ def hero():
 <style>{fonts("display", "mono", "sans")}
 @keyframes tick{{to{{transform:translateX(-{tw:.1f}px)}}}}.tick{{animation:tick 38s linear infinite}}
 @keyframes up{{from{{transform:translateY(100%)}}to{{transform:none}}}}.u{{transform-box:fill-box;animation:up .8s cubic-bezier(.2,.8,.2,1) both}}.u2{{animation-delay:.12s}}
-@keyframes slide{{from{{transform:translate(-26px,-26px)}}to{{transform:none}}}}.sl{{animation:slide .9s .35s cubic-bezier(.2,.8,.2,1) both}}
-@media (prefers-reduced-motion:reduce){{.tick,.u,.sl{{animation:none}}}}
+@keyframes grow{{from{{transform:scaleY(0)}}to{{transform:none}}}}.sl{{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes pop{{from{{transform:translateY(60px);opacity:0}}to{{transform:none;opacity:1}}}}.po{{animation:pop .8s .35s cubic-bezier(.2,.8,.2,1) both}}
+@media (prefers-reduced-motion:reduce){{.tick,.u,.sl,.po{{animation:none}}}}
 </style>
 <defs>
 <clipPath id="card"><rect width="{W}" height="{H}" rx="10"/></clipPath>
@@ -136,8 +139,8 @@ def hero():
 <g clip-path="url(#l2)"><text class="s u u2" x="50" y="344" font-size="109" fill="{LIGHT}">IMRAN</text></g>
 <text class="t" x="56" y="412" font-size="22" fill="{LIGHT}">I design deep learning and agentic AI systems</text>
 <text class="t" x="56" y="442" font-size="22" fill="{LIGHT}">that can explain themselves.</text>
-<rect class="sl" x="{px + 28}" y="{py - 22}" width="{pw}" height="{ph}" fill="{BLUE}"/>
-<g clip-path="url(#ph)"><image x="{px}" y="{py - 8}" width="{pw}" height="{pw*1.25:.0f}" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{b64('photo.jpg')}"/></g>
+<g clip-path="url(#ph)"><rect class="sl" x="{px}" y="{py + 44}" width="{pw}" height="{ph - 44}" fill="{BLUE}"/>
+<image class="po" x="{px - 2}" y="{H - 52 - pic - 2}" width="{pw + 4}" height="{pic + 5}" href="data:image/png;base64,{b64('portrait.png')}"/></g>
 <rect x="0" y="{H-52}" width="{W}" height="52" fill="{BLUE}"/>
 <g class="tick"><text class="m" x="24" y="{H-20}" font-size="15" fill="#fff" xml:space="preserve">{esc(ticker * 4)}</text></g>
 </g>
