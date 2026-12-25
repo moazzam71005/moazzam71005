@@ -250,7 +250,7 @@ def almanac(days, s, info):
 <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLUE}" stop-opacity=".28"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></linearGradient></defs>
 {paper(W, H)}
 <text class="t" x="56" y="42" font-size="18" fill="{GREY}">The year in commits, live</text>
-<text class="t" x="{W-56}" y="42" font-size="18" fill="{GREY}" text-anchor="end">Updated {upd}, redrawn hourly</text>
+<text class="t" x="{W-56}" y="42" font-size="18" fill="{GREY}" text-anchor="end">Updated {upd}</text>
 <line x1="56" y1="60" x2="{W-56}" y2="60" stroke="{DARK}" stroke-opacity=".25"/>
 <text class="s" x="46" y="250" font-size="170" fill="{DARK}" letter-spacing="-6">{s["year"]}</text>
 <text class="sm" x="56" y="294" font-size="21" fill="{DARK}">contributions in the last twelve months</text>
